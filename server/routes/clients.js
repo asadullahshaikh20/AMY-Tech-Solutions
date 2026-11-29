@@ -5,8 +5,8 @@ import { requireTeam } from '../auth.js';
 const router = Router();
 router.use(requireTeam);
 
-router.get('/', (_req, res) => {
-  const rows = db
+router.get('/', async (_req, res) => {
+  const rows = await db
     .prepare(
       `SELECT u.id, u.name, u.email, u.phone, u.business, u.business_type, u.plan, u.created_at,
               COUNT(t.id) AS total,

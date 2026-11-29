@@ -11,6 +11,7 @@ const MAX_AGE_S = 60 * 60 * 24 * 7; // 7 days
 /** Session secret: env var in production, otherwise a random secret persisted next to the database. */
 function loadSecret() {
   if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if (process.env.VERCEL) throw new Error('SESSION_SECRET is not set. Add it in the Vercel project settings.');
   const dir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
   const file = path.join(dir, '.session-secret');
   fs.mkdirSync(dir, { recursive: true });
@@ -88,9 +89,9 @@ export function sessionMiddleware(db) {
   const getUser = db.prepare(
     'SELECT id, name, email, phone, business, business_type, role, team_key, plan, created_at FROM users WHERE id = ?'
   );
-  return (req, _res, next) => {
+  return async (req, _res, next) => {
     const data = readToken(parseCookies(req.headers.cookie)[COOKIE]);
-    req.user = data ? getUser.get(data.uid) || null : null;
+    req.user = data ? (await getUser.get(data.uid)) || null : null;
     next();
   };
 }

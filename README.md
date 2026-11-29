@@ -3,8 +3,8 @@
 Full-stack web app for AMY Tech Solutions (Sukkur, Sindh).
 
 - **Frontend:** React 18, Vite 6, Tailwind CSS v4, lucide-react
-- **Backend:** Node.js 22.5+ (built-in `node:sqlite`), Express 5
-- **Database:** SQLite file at `data/amy.db`, created and seeded on first start
+- **Backend:** Node.js 22, Express 5 (runs as a Vercel serverless function in production)
+- **Database:** SQLite via `@libsql/client`: a local file at `data/amy.db` in development, a hosted [Turso](https://turso.tech) database in production. Created and seeded on first start.
 
 ## Run
 
@@ -13,7 +13,16 @@ npm install          # first time only
 npm run dev          # API on :3001 + website on http://localhost:5173 (Vite proxies /api)
 ```
 
-Production (one process serves the API and the built site):
+## Deploy on Vercel (free)
+
+1. Create a Turso database (region: Mumbai / `aws-ap-south-1`) and a database token.
+2. Import this GitHub repo in Vercel. `vercel.json` already sets the build, the `/api` function (region `bom1`) and SPA routing.
+3. Add the environment variables `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `SESSION_SECRET` and `TEAM_PASSWORD`, then deploy.
+4. Add the custom domain in Vercel → Settings → Domains.
+
+The first API request creates the tables and the seed accounts.
+
+Single-server hosting instead (one process serves the API and the built site):
 
 ```bash
 npm run build
@@ -65,7 +74,8 @@ Change the team passwords from **Account → Change password** after the first s
 | `SESSION_SECRET` | Cookie signing secret (otherwise generated into `data/.session-secret`) |
 | `TEAM_PASSWORD` | Initial password for the three team accounts |
 | `DEMO_EMAIL`, `DEMO_PASSWORD` | Demo client credentials |
-| `DATA_DIR` / `DB_FILE` | Where the SQLite database lives |
+| `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` | Hosted Turso database (required on Vercel). Without them a local file is used |
+| `DATA_DIR` / `DB_FILE` | Where the local SQLite file lives |
 | `TRUST_PROXY` | Set to `1` behind a reverse proxy so rate limits see real client IPs |
 
 To start from a clean database, stop the server and delete the `data/` folder.
@@ -74,12 +84,15 @@ To start from a clean database, stop the server and delete the `data/` folder.
 
 ```
 server/
-  index.js            Express app, security headers, static hosting of dist/
   config.js           demo/team credentials from env
-  db.js               SQLite schema, seed data, transactions
+  app.js              Express app (shared by local server and Vercel)
+  index.js            local / single-server entry (listen)
+  db.js               SQLite/Turso schema, seed data, transactions
   auth.js             password hashing, signed session cookies, role guards
   util.js             validation helpers, rate limiter
   routes/             auth, tasks, bookings, clients
+api/
+  index.js            Vercel serverless entry
 src/
   App.jsx             site shell, session user, bookings, chat
   lib/api.js          fetch wrapper for the API

@@ -17,7 +17,7 @@ router.get('/demo', (_req, res) => {
   res.json({ email: DEMO_EMAIL, password: DEMO_PASSWORD });
 });
 
-router.post('/register', authLimiter, (req, res) => {
+router.post('/register', authLimiter, async (req, res) => {
   const b = req.body || {};
   const data = {
     name: str(b.name, { field: 'Name', min: 2, max: 60 }),
@@ -28,25 +28,25 @@ router.post('/register', authLimiter, (req, res) => {
     businessType: oneOf(b.businessType || 'Other', BUSINESS_TYPES, 'Business type'),
     plan: oneOf(b.plan || 'basic', PLANS, 'Plan'),
   };
-  if (db.prepare('SELECT 1 FROM users WHERE email = ?').get(data.email)) {
+  if (await db.prepare('SELECT 1 FROM users WHERE email = ?').get(data.email)) {
     throw new HttpError(409, 'An account with this email already exists. Please sign in.');
   }
-  const result = db
+  const result = await db
     .prepare(
       `INSERT INTO users (name, email, phone, business, business_type, role, plan, password_hash)
        VALUES (?, ?, ?, ?, ?, 'client', ?, ?)`
     )
     .run(data.name, data.email, data.phone, data.business, data.businessType, data.plan, hashPassword(data.password));
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(Number(result.lastInsertRowid));
+  const user = await db.prepare('SELECT * FROM users WHERE id = ?').get(result.lastInsertRowid);
   setSessionCookie(res, user.id);
   res.status(201).json({ user: publicUser(user) });
 });
 
-router.post('/login', authLimiter, (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
   const b = req.body || {};
   const mail = email(b.email);
   const password = str(b.password, { field: 'Password', max: 100 });
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(mail);
+  const user = await db.prepare('SELECT * FROM users WHERE email = ?').get(mail);
   if (!user || !verifyPassword(password, user.password_hash)) {
     throw new HttpError(401, 'Incorrect email or password.');
   }
@@ -59,7 +59,7 @@ router.post('/logout', (_req, res) => {
   res.json({ ok: true });
 });
 
-router.patch('/me', requireAuth, (req, res) => {
+router.patch('/me', requireAuth, async (req, res) => {
   const b = req.body || {};
   const u = req.user;
   const next = {
@@ -69,17 +69,17 @@ router.patch('/me', requireAuth, (req, res) => {
     plan: b.plan !== undefined ? oneOf(b.plan, PLANS, 'Plan') : u.plan,
   };
   if (u.role === 'team') next.plan = u.plan;
-  db.prepare('UPDATE users SET name = ?, phone = ?, business = ?, plan = ? WHERE id = ?').run(next.name, next.phone, next.business, next.plan, u.id);
-  res.json({ user: publicUser(db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
+  await db.prepare('UPDATE users SET name = ?, phone = ?, business = ?, plan = ? WHERE id = ?').run(next.name, next.phone, next.business, next.plan, u.id);
+  res.json({ user: publicUser(await db.prepare('SELECT * FROM users WHERE id = ?').get(u.id)) });
 });
 
-router.post('/password', requireAuth, (req, res) => {
+router.post('/password', requireAuth, async (req, res) => {
   const b = req.body || {};
   const current = str(b.currentPassword, { field: 'Current password', max: 100 });
   const next = str(b.newPassword, { field: 'New password', min: 8, max: 100 });
-  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id);
+  const row = await db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id);
   if (!verifyPassword(current, row.password_hash)) throw new HttpError(400, 'Current password is incorrect.');
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), req.user.id);
+  await db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), req.user.id);
   res.json({ ok: true });
 });
 
