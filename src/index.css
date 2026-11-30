@@ -214,6 +214,16 @@ h1, h2, h3, h4 { font-family: var(--font-display); color: var(--color-white); }
   background: linear-gradient(90deg, var(--color-orbit-500), #FDBA74);
 }
 
+/* Endless animations pause while scrolled out of view (class set by usePauseOffscreen). */
+.is-offscreen .hero-glow, .is-offscreen.marquee .marquee-track { animation-play-state: paused; }
+
+/* Phones and touch screens: keep the glows but don't drift them, and skip the automatic button shine.
+   Continuous animation costs far more on a phone than it adds there. */
+@media (hover: none), (max-width: 767px) {
+  .hero-glow { animation: none; will-change: auto; }
+  .btn-shine-auto::after { animation: none; }
+}
+
 /* Rotating phrase in the hero headline: the old phrase slides up and out, the new one slides up into place. */
 .word-rotator {
   display: inline-grid; vertical-align: top; overflow: hidden;

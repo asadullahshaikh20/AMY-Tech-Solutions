@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { formatMoney } from '../lib/format.js';
 import CountUp from './CountUp.jsx';
 import RotatingWords from './RotatingWords.jsx';
+import usePauseOffscreen from '../hooks/usePauseOffscreen.js';
 
 const SECTIONS = [
   { id: 'services', label: 'Our services' },
@@ -36,10 +37,13 @@ export default function Hero({ currency, onPlans, onDemo, onNavigate }) {
     { value: formatMoney(currency === 'USD' ? 15 : 1500, currency), label: 'Subscriptions start per month' },
   ];
 
+  const navyRef = usePauseOffscreen();
+  const stripRef = usePauseOffscreen();
+
   return (
     <section id="top" className="relative">
       {/* Navy block */}
-      <div className="on-navy relative overflow-hidden bg-navy pt-16 lg:pt-[5.25rem]">
+      <div ref={navyRef} className="on-navy relative overflow-hidden bg-navy pt-16 lg:pt-[5.25rem]">
         <div className="hero-grid" aria-hidden="true" />
         <div aria-hidden="true" className="hero-glow -right-40 -top-40 h-[40rem] w-[40rem] [--glow:rgb(234_88_12/.28)]" />
         <div aria-hidden="true" className="hero-glow -bottom-32 left-[15%] h-[32rem] w-[32rem] [--glow:rgb(37_99_235/.3)] [animation-delay:-9s]" />
@@ -123,7 +127,7 @@ export default function Hero({ currency, onPlans, onDemo, onNavigate }) {
       </div>
 
       {/* Endless services strip */}
-      <div className="marquee border-y border-ink-700 bg-ink-900 py-5 sm:py-6" aria-label="What we do">
+      <div ref={stripRef} className="marquee border-y border-ink-700 bg-ink-900 py-5 sm:py-6" aria-label="What we do">
         <div className="marquee-track">
           {[0, 1].map((copy) => (
             <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
