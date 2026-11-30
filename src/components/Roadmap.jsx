@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Flag, Rocket, TrendingUp } from 'lucide-react';
 import { MILESTONES } from '../data/content.js';
 
@@ -12,6 +12,28 @@ export default function Roadmap() {
   const [active, setActive] = useState(1);
   const m = MILESTONES[active];
   const progress = (active / (MILESTONES.length - 1)) * 100;
+  const timelineRef = useRef(null);
+  const [seen, setSeen] = useState(false);
+
+  // Draw the progress line (and pop the milestone dots in) the first time the timeline scrolls into view.
+  useEffect(() => {
+    const el = timelineRef.current;
+    if (!el || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSeen(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setSeen(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.4 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section id="roadmap" className="relative py-20 sm:py-28">
@@ -24,12 +46,19 @@ export default function Roadmap() {
 
         {/* Desktop horizontal timeline */}
         <div className="mt-14 hidden lg:block">
-          <div className="relative">
+          <div className="relative" ref={timelineRef}>
             <div className="absolute left-0 right-0 top-[1.1rem] h-1 rounded-full bg-ink-800" />
-            <div className="absolute left-0 top-[1.1rem] h-1 rounded-full bg-gradient-to-r from-brand-600 to-orbit-500 transition-all duration-500" style={{ width: `${progress}%` }} />
-            <ol className="relative grid grid-cols-8">
+            <div
+              className="absolute left-0 top-[1.1rem] h-1 rounded-full bg-gradient-to-r from-brand-600 to-orbit-500 transition-[width] ease-out"
+              style={{ width: seen ? `${progress}%` : '0%', transitionDuration: seen ? '1200ms' : '0ms' }}
+            />
+            <ol className="relative grid grid-cols-8" data-reveal-skip>
               {MILESTONES.map((ms, i) => (
-                <li key={ms.title} className="flex flex-col items-center">
+                <li
+                  key={ms.title}
+                  className={`flex flex-col items-center ${seen ? 'animate-pop-in' : 'opacity-0'}`}
+                  style={{ animationDelay: `${i * 110}ms` }}
+                >
                   <button
                     onClick={() => setActive(i)}
                     aria-pressed={active === i}

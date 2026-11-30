@@ -13,6 +13,7 @@ import ChatWidget from './components/ChatWidget.jsx';
 import Toasts from './components/Toasts.jsx';
 import usePersistentState from './hooks/usePersistentState.js';
 import useScrollReveal from './hooks/useScrollReveal.js';
+import useCardSpotlight from './hooks/useCardSpotlight.js';
 import { api } from './lib/api.js';
 import { scrollToId, uid } from './lib/format.js';
 
@@ -38,6 +39,7 @@ export default function App() {
   const toastTimers = useRef({});
 
   useScrollReveal(view === 'site');
+  useCardSpotlight(view === 'site');
 
   useEffect(() => {
     const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));

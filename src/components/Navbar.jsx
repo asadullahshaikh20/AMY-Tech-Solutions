@@ -93,7 +93,7 @@ export default function Navbar({ view, user, activeSection, onNavigate, onPortal
           </button>
           <button
             onClick={onBook}
-            className="flex items-center gap-2 bg-orbit-600 px-6 text-[15px] font-semibold text-white transition hover:bg-orbit-500"
+            className="btn-shine btn-shine-auto flex items-center gap-2 bg-orbit-600 px-6 text-[15px] font-semibold text-white transition hover:bg-orbit-500"
           >
             <CalendarCheck size={17} /> Book Free Consultation
           </button>

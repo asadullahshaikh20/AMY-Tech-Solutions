@@ -1,6 +1,7 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { formatMoney } from '../lib/format.js';
 import CountUp from './CountUp.jsx';
+import RotatingWords from './RotatingWords.jsx';
 
 const SECTIONS = [
   { id: 'services', label: 'Our services' },
@@ -10,6 +11,19 @@ const SECTIONS = [
   { id: 'roadmap', label: 'Our roadmap' },
   { id: 'case-studies', label: 'Case studies' },
   { id: 'contact', label: 'Book a consultation' },
+];
+
+const ROTATING = ['tech department', 'web team', 'AI team', 'IT desk', 'design studio'];
+
+const STRIP = [
+  'Websites & web apps',
+  'AI chatbots',
+  'Pitch decks',
+  'Office networking',
+  'IT support',
+  'One fixed monthly rate',
+  'Live request dashboard',
+  'Based in Sukkur, Sindh',
 ];
 
 const HEADLINE = 'text-[clamp(2.6rem,8.6vw,8.25rem)] font-light leading-[1.04] tracking-[-0.02em]';
@@ -35,7 +49,10 @@ export default function Hero({ currency, onPlans, onDemo, onNavigate }) {
               <span className="line-rise">Your remote</span>
             </span>
             <span className="line-mask">
-              <span className="line-rise [--line-delay:80ms]">tech department</span>
+              <span className="line-rise [--line-delay:80ms]">
+                <span className="sr-only">tech department</span>
+                <RotatingWords words={ROTATING} className="text-orbit-400" />
+              </span>
             </span>
             <span className="sr-only"> for one fixed monthly rate.</span>
           </h1>
@@ -102,6 +119,22 @@ export default function Hero({ currency, onPlans, onDemo, onNavigate }) {
               ))}
             </dl>
           </div>
+        </div>
+      </div>
+
+      {/* Endless services strip */}
+      <div className="marquee border-y border-ink-700 bg-ink-900 py-5 sm:py-6" aria-label="What we do">
+        <div className="marquee-track">
+          {[0, 1].map((copy) => (
+            <ul key={copy} className="flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+              {STRIP.map((item) => (
+                <li key={item} className="flex items-center whitespace-nowrap font-display text-2xl font-light text-navy sm:text-3xl">
+                  <span className="px-6 sm:px-8">{item}</span>
+                  <span className="h-2 w-2 rounded-full bg-orbit-500" aria-hidden="true" />
+                </li>
+              ))}
+            </ul>
+          ))}
         </div>
       </div>
     </section>
