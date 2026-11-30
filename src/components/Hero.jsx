@@ -27,20 +27,20 @@ export default function Hero({ currency, onPlans, onDemo, onNavigate }) {
       {/* Navy block */}
       <div className="on-navy relative overflow-hidden bg-navy pt-16 lg:pt-[5.25rem]">
         <div className="hero-grid" aria-hidden="true" />
-        <div aria-hidden="true" className="hero-glow -right-24 -top-24 h-[28rem] w-[28rem] bg-orbit-600/25" />
-        <div aria-hidden="true" className="hero-glow bottom-0 left-1/4 h-80 w-80 bg-brand-600/25 [animation-delay:-9s]" />
+        <div aria-hidden="true" className="hero-glow -right-40 -top-40 h-[40rem] w-[40rem] [--glow:rgb(234_88_12/.28)]" />
+        <div aria-hidden="true" className="hero-glow -bottom-32 left-[15%] h-[32rem] w-[32rem] [--glow:rgb(37_99_235/.3)] [animation-delay:-9s]" />
         <div className="relative mx-auto grid max-w-[90rem] gap-12 px-4 pt-20 sm:px-6 sm:pt-28 lg:grid-cols-[1fr_auto] lg:items-end lg:pt-36 xl:px-10">
           <h1 className={`${HEADLINE} text-white`}>
             <span className="line-mask">
               <span className="line-rise">Your remote</span>
             </span>
             <span className="line-mask">
-              <span className="line-rise [--line-delay:120ms]">tech department</span>
+              <span className="line-rise [--line-delay:80ms]">tech department</span>
             </span>
             <span className="sr-only"> for one fixed monthly rate.</span>
           </h1>
 
-          <nav aria-label="Page sections" className="fade-in-late hidden gap-8 pb-8 [--line-delay:500ms] lg:flex">
+          <nav aria-label="Page sections" className="fade-in-late hidden gap-8 pb-8 [--line-delay:200ms] lg:flex">
             <span className="hidden pt-0.5 text-base text-slate-500 sm:block">Sections</span>
             <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5 sm:block sm:space-y-2.5">
               {SECTIONS.map((s) => (
@@ -65,13 +65,13 @@ export default function Hero({ currency, onPlans, onDemo, onNavigate }) {
         <div className="mx-auto max-w-[90rem] px-4 pb-20 sm:px-6 lg:pb-28 xl:px-10">
           <p aria-hidden="true" className={`${HEADLINE} -mt-[0.02em] text-navy`}>
             <span className="line-mask">
-              <span className="line-rise [--line-delay:240ms]">
+              <span className="line-rise [--line-delay:160ms]">
                 for one <span className="draw-underline text-orbit-600">fixed rate.</span>
               </span>
             </span>
           </p>
 
-          <div className="fade-in-late mt-12 grid gap-10 border-t [--line-delay:600ms] border-ink-700 pt-10 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+          <div className="fade-in-late mt-12 grid gap-10 border-t [--line-delay:250ms] border-ink-700 pt-10 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
             <div>
               <p className="max-w-2xl text-lg leading-relaxed text-slate-400 sm:text-xl">
                 No more chasing unreliable freelancers or paying overpriced software houses. One unified team from Sukkur handles your{' '}

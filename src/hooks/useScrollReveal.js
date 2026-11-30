@@ -22,8 +22,8 @@ const SELECTORS = [
   '#contact ul > li',
 ].join(',');
 
-const STAGGER_MS = 90;
-const MAX_STAGGER_STEPS = 6;
+const STAGGER_MS = 60;
+const MAX_STAGGER_STEPS = 4;
 
 export default function useScrollReveal(active) {
   useEffect(() => {
@@ -59,7 +59,8 @@ export default function useScrollReveal(active) {
           observer.unobserve(entry.target);
         });
       },
-      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }
+      // Start slightly before an element scrolls into view, so content is already settling when the reader gets there.
+      { rootMargin: '0px 0px 15% 0px', threshold: 0 }
     );
     targets.forEach((el) => observer.observe(el));
 

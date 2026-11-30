@@ -12,6 +12,8 @@
     "preview": "npm run build && npm start"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.6",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.6",
     "@libsql/client": "^0.15.15",
     "express": "^5.3.0",
     "lucide-react": "^0.460.0",

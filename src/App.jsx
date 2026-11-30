@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import Navbar, { NAV_LINKS } from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
 import Services from './components/Services.jsx';
@@ -9,7 +9,6 @@ import Roadmap from './components/Roadmap.jsx';
 import CaseStudies from './components/CaseStudies.jsx';
 import Contact from './components/Contact.jsx';
 import Footer from './components/Footer.jsx';
-import Portal from './components/portal/Portal.jsx';
 import ChatWidget from './components/ChatWidget.jsx';
 import Toasts from './components/Toasts.jsx';
 import usePersistentState from './hooks/usePersistentState.js';
@@ -18,6 +17,11 @@ import { api } from './lib/api.js';
 import { scrollToId, uid } from './lib/format.js';
 
 const PORTAL_HASH = '#client-portal';
+
+// The client portal is only needed after someone opens it, so it ships as a separate file.
+// It is fetched in the background once the homepage is idle, so opening it still feels instant.
+const loadPortal = () => import('./components/portal/Portal.jsx');
+const Portal = lazy(loadPortal);
 
 export default function App() {
   const [view, setView] = useState(() => (window.location.hash === PORTAL_HASH ? 'dashboard' : 'site'));
@@ -34,6 +38,11 @@ export default function App() {
   const toastTimers = useRef({});
 
   useScrollReveal(view === 'site');
+
+  useEffect(() => {
+    const idle = window.requestIdleCallback || ((cb) => setTimeout(cb, 1500));
+    idle(() => loadPortal().catch(() => {}));
+  }, []);
 
   useEffect(() => {
     api
@@ -169,7 +178,9 @@ export default function App() {
             <Contact prefill={bookingPrefill} bookings={myBookings} onSubmit={addBooking} onClear={() => setMyBookings([])} />
           </>
         ) : (
-          <Portal user={user} setUser={setUser} notify={notify} onBack={() => navigate('top')} />
+          <Suspense fallback={<div className="grid min-h-[70vh] place-items-center pt-24" aria-busy="true"><span className="h-8 w-8 animate-spin rounded-full border-2 border-ink-700 border-t-orbit-500" /></div>}>
+            <Portal user={user} setUser={setUser} notify={notify} onBack={() => navigate('top')} />
+          </Suspense>
         )}
       </main>
 
